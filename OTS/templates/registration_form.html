@@ -1,0 +1,405 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}Sign Up - Online Testing System{% endblock %}
+
+{% block navigation %}
+    <a href="{% url 'OTS:welcome' %}"><i class="fas fa-home"></i> Home</a>
+    <a href="{% url 'OTS:login' %}" class="active"><i class="fas fa-sign-in-alt"></i> Login</a>
+{% endblock %}
+
+{% block content %}
+<div class="signup-container">
+    <div class="signup-wrapper">
+        <!-- Left Side - Welcome Section -->
+        <div class="signup-welcome">
+            <div class="welcome-content">
+                <div class="brand-section">
+                    <i class="fas fa-graduation-cap brand-icon"></i>
+                    <h1 class="brand-title">Join Our Platform</h1>
+                    <p class="brand-subtitle">Start your learning journey today</p>
+                </div>
+                
+                <div class="benefits-list">
+                    <div class="benefit-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Multiple Test Categories</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Progress Tracking</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-medal"></i>
+                        <span>Leaderboard Rankings</span>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Instant Explanations</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side - Signup Form -->
+        <div class="signup-form-section">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2>Create Your Account</h2>
+                    <p>Fill in your details to get started</p>
+                </div>
+                
+                <form method="POST" action="{% url 'OTS:storeCandidate' %}" class="signup-form">
+                    {% csrf_token %}
+                    
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <input type="text" name="username" class="form-input" placeholder="Username" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <input type="text" name="name" class="form-input" placeholder="Full Name" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <input type="email" name="email" class="form-input" placeholder="Email Address" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <input type="tel" name="phone" class="form-input" placeholder="Phone Number (Optional)">
+                    </div>
+                    
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" name="password" class="form-input" placeholder="Password" required>
+                    </div>
+                    
+                    <button type="submit" class="signup-btn">
+                        <i class="fas fa-user-plus"></i>
+                        Create Account
+                    </button>
+                </form>
+                
+                <div class="form-footer">
+                    <p>Already have an account? 
+                        <a href="{% url 'OTS:login' %}" class="signin-link">
+                            Sign In
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.signup-container {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+    background: var(--bg-color);
+    position: relative;
+}
+
+.signup-wrapper {
+    width: 90%;
+    max-width: 1200px;
+    background: var(--card-bg);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 650px;
+    margin: 0 auto;
+}
+
+/* Left Side - Welcome Section */
+.signup-welcome {
+    background: linear-gradient(135deg, #059669 0%, #047857 50%, #065f46 100%);
+    color: white;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.signup-welcome::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: float 6s ease-in-out infinite;
+}
+
+.welcome-content {
+    position: relative;
+    z-index: 2;
+}
+
+.brand-section {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.brand-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.brand-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+}
+
+.brand-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    font-weight: 300;
+}
+
+.benefits-list {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.benefit-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.benefit-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateX(5px);
+}
+
+.benefit-item i {
+    font-size: 1.5rem;
+    width: 24px;
+    text-align: center;
+}
+
+.benefit-item span {
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+/* Right Side - Signup Form */
+.signup-form-section {
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: transparent;
+}
+
+.form-container {
+    max-width: 500px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.form-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.form-header p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.signup-form {
+    margin-bottom: 1.5rem;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    z-index: 2;
+}
+
+.form-input {
+    width: 100%;
+    padding: 1.25rem 1.25rem 1.25rem 3.5rem;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.form-input::placeholder {
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+    transform: translateY(-1px);
+}
+
+.form-input:focus + .input-icon,
+.form-input:focus ~ .input-icon {
+    color: #059669;
+}
+
+.signup-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.signup-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+}
+
+.form-footer {
+    text-align: center;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.form-footer p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.signin-link {
+    color: #059669;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.signin-link:hover {
+    color: #047857;
+    text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .signup-container {
+        padding: 1rem 0;
+        min-height: calc(100vh - 60px);
+    }
+    
+    .signup-wrapper {
+        width: 95%;
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+    
+    .signup-welcome {
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .brand-title {
+        font-size: 2rem;
+    }
+    
+    .benefits-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .benefit-item {
+        flex-direction: column;
+        text-align: center;
+        padding: 0.75rem;
+    }
+    
+    .benefit-item span {
+        font-size: 0.85rem;
+    }
+    
+    .signup-form-section {
+        padding: 2rem 1.5rem;
+    }
+    
+    .form-header h2 {
+        font-size: 1.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .signup-wrapper {
+        width: 100%;
+        border-radius: 0;
+        min-height: 100vh;
+    }
+    
+    .benefits-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .signup-form-section {
+        padding: 1.5rem 1rem;
+    }
+}
+</style>
+{% endblock %}

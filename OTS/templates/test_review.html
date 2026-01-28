@@ -1,0 +1,371 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}Test Review - Online Testing System{% endblock %}
+
+{% block navigation %}
+    <a href="{% url 'OTS:home' %}"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="{% url 'OTS:result' %}"><i class="fas fa-chart-bar"></i> Result</a>
+    <a href="{% url 'OTS:testHistory' %}"><i class="fas fa-history"></i> History</a>
+    <a href="{% url 'OTS:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.review-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.review-header {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+}
+
+.review-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.stat-box {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 1rem;
+    border-radius: 12px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.question-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.question-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.question-number {
+    background: var(--primary-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.result-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.result-badge.correct {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.result-badge.wrong {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.result-badge.unanswered {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+}
+
+.question-content {
+    padding: 1.5rem;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.options-grid {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
+    background: var(--bg-color);
+    transition: all 0.3s ease;
+}
+
+.option-item.user-answer {
+    border-color: #3b82f6;
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.option-item.correct-answer {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.option-item.user-wrong {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.option-label {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.option-item.correct-answer .option-label {
+    background: #10b981;
+    color: white;
+}
+
+.option-item.user-wrong .option-label {
+    background: #ef4444;
+    color: white;
+}
+
+.option-item.user-answer:not(.user-wrong):not(.correct-answer) .option-label {
+    background: #3b82f6;
+    color: white;
+}
+
+.option-item:not(.user-answer):not(.correct-answer):not(.user-wrong) .option-label {
+    background: var(--border-color);
+    color: var(--text-secondary);
+}
+
+.option-text {
+    flex: 1;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.option-status {
+    margin-left: auto;
+    font-size: 1.2rem;
+}
+
+.explanation-section {
+    background: var(--bg-color);
+    padding: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    border-radius: 0 0 16px 16px;
+}
+
+.explanation-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.explanation-text {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.back-button {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--primary-color);
+    color: white;
+    padding: 1rem;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+}
+
+@media (max-width: 768px) {
+    .review-container {
+        padding: 1rem 0.5rem;
+    }
+    
+    .review-header {
+        padding: 1.5rem 1rem;
+    }
+    
+    .review-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .question-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .question-content {
+        padding: 1rem;
+    }
+    
+    .option-item {
+        padding: 0.75rem;
+    }
+    
+    .back-button {
+        bottom: 1rem;
+        right: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-container">
+    <!-- Review Header -->
+    <div class="review-header">
+        <h1><i class="fas fa-search"></i> Test Review</h1>
+        <p>Detailed analysis of your test performance</p>
+        
+        <div class="review-stats">
+            <div class="stat-box">
+                <div class="stat-number">{{ total_questions }}</div>
+                <div class="stat-label">Total Questions</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ result.right }}</div>
+                <div class="stat-label">Correct</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ result.wrong }}</div>
+                <div class="stat-label">Wrong</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">{{ result.percentage|floatformat:1 }}%</div>
+                <div class="stat-label">Score</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Questions Review -->
+    {% for item in review_data %}
+    <div class="question-card">
+        <div class="question-header">
+            <div class="question-number">
+                Question {{ forloop.counter }}
+            </div>
+            
+            {% if not item.user_answer %}
+                <div class="result-badge unanswered">
+                    <i class="fas fa-minus-circle"></i>
+                    Not Answered
+                </div>
+            {% elif item.is_correct %}
+                <div class="result-badge correct">
+                    <i class="fas fa-check-circle"></i>
+                    Correct
+                </div>
+            {% else %}
+                <div class="result-badge wrong">
+                    <i class="fas fa-times-circle"></i>
+                    Wrong
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="question-content">
+            <div class="question-text">
+                {{ item.question.que }}
+            </div>
+            
+            <div class="options-grid">
+                {% for option_key, option_text in item.options.items %}
+                <div class="option-item 
+                    {% if option_key == item.user_answer and option_key == item.correct_answer %}correct-answer
+                    {% elif option_key == item.user_answer and option_key != item.correct_answer %}user-wrong
+                    {% elif option_key == item.correct_answer %}correct-answer
+                    {% elif option_key == item.user_answer %}user-answer
+                    {% endif %}">
+                    
+                    <div class="option-label">{{ option_key|upper }}</div>
+                    <div class="option-text">{{ option_text }}</div>
+                    
+                    <div class="option-status">
+                        {% if option_key == item.correct_answer %}
+                            <i class="fas fa-check" style="color: #10b981;"></i>
+                        {% elif option_key == item.user_answer and option_key != item.correct_answer %}
+                            <i class="fas fa-times" style="color: #ef4444;"></i>
+                        {% elif option_key == item.user_answer %}
+                            <i class="fas fa-arrow-left" style="color: #3b82f6;"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if item.question.explanation %}
+            <div class="explanation-section">
+                <div class="explanation-header">
+                    <i class="fas fa-lightbulb"></i>
+                    Explanation
+                </div>
+                <div class="explanation-text">
+                    {{ item.question.explanation }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    
+    <!-- Back Button -->
+    <a href="{% url 'OTS:result' %}" class="back-button" title="Back to Result">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+</div>
+{% endblock %}

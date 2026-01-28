@@ -1,0 +1,1027 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}Test in Progress - Online Testing System{% endblock %}
+
+{% block navigation %}
+    <a href="{% url 'OTS:home' %}"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="{% url 'OTS:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.timer {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    background: var(--card-bg);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--warning-color);
+    z-index: 1000;
+    min-width: 150px;
+}
+
+.timer-text {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--warning-color);
+    text-align: center;
+}
+
+.question-counter {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: inline-block;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+}
+
+.dark-theme .question-counter {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2);
+}
+
+.test-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 2rem;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.progress-container {
+    margin-bottom: 2rem;
+    width: 100%;
+}
+
+.progress-text {
+    text-align: center;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+/* Enhanced Question and Options Styling */
+.question-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 0 auto 2rem auto;
+    box-shadow: var(--shadow-lg);
+    transition: all 0.3s ease;
+    min-height: 400px;
+    animation: slideIn 0.5s ease-out;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#question-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.question-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-color);
+}
+
+/* Navigation Controls */
+.navigation-controls {
+    margin-top: 2rem;
+    width: 100%;
+}
+
+.nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 1.5rem 2rem;
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-color);
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-buttons::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+}
+
+.nav-button-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    text-decoration: none;
+    min-width: 120px;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.5s ease;
+}
+
+.nav-btn:hover::before {
+    left: 100%;
+}
+
+.nav-btn.prev {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: white;
+    border-color: #4b5563;
+}
+
+.nav-btn.prev:hover:not(:disabled) {
+    background: linear-gradient(135deg, #4b5563, #374151);
+    transform: translateX(-3px);
+    box-shadow: 0 6px 20px rgba(75, 85, 99, 0.3);
+}
+
+.nav-btn.next {
+    background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.nav-btn.next:hover:not(:disabled) {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateX(3px);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+}
+
+.nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.nav-btn:disabled::before {
+    display: none;
+}
+
+/* Progress Ring for Question Indicator */
+.progress-ring {
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    border-radius: 20px;
+    background: conic-gradient(from 0deg, var(--primary-color) 0%, var(--primary-color) var(--progress, 0%), #e2e8f0 var(--progress, 0%), #e2e8f0 100%);
+    z-index: -2;
+    transition: all 0.5s ease;
+}
+
+.question-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 700;
+    background: var(--card-bg);
+    padding: 1rem 2rem;
+    border-radius: 20px;
+    border: 2px solid var(--border-color);
+    min-width: 140px;
+    text-align: center;
+    position: relative;
+    box-shadow: var(--shadow);
+}
+
+.question-indicator::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    right: -1px;
+    bottom: -1px;
+    background: linear-gradient(135deg, var(--secondary-color), var(--text-secondary));
+    border-radius: 20px;
+    z-index: -1;
+    opacity: 0.6;
+}
+
+.question-indicator .current-num {
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.question-indicator .total-questions {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.question-indicator .separator {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 0 0.25rem;
+}
+
+/* Question Grid */
+.question-grid {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color);
+}
+
+.grid-header {
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.grid-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 0.75rem;
+}
+
+.grid-item {
+    width: 50px;
+    height: 50px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.grid-item:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    transform: scale(1.1);
+}
+
+.grid-item.current {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.grid-item.answered {
+    background: var(--success-color);
+    color: white;
+    border-color: var(--success-color);
+}
+
+.grid-item.answered.current {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Submit Section */
+.submit-section {
+    margin-top: 2rem;
+    width: 100%;
+}
+
+.submit-card {
+    background: var(--card-bg);
+    border: 2px solid var(--success-color);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.dark-theme .submit-card {
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.submit-card h3 {
+    color: var(--success-color);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.dark-theme .test-header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.submit-card p {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+}
+
+/* Button Disabled State */
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.btn:disabled:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.question-text {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+    line-height: 1.6;
+    padding: 1rem;
+    background: var(--bg-color);
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.options {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--card-bg);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.option::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(37, 99, 235, 0.05);
+    transition: left 0.5s ease;
+}
+
+.option:hover {
+    background: var(--bg-color);
+    border-color: var(--primary-color);
+    transform: translateX(5px);
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.15);
+}
+
+.option:hover::before {
+    left: 100%;
+}
+
+.option input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    margin-right: 1rem;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+    transform: scale(1.2);
+}
+
+.option input[type="radio"]:checked + span {
+    color: var(--primary-color) !important;
+    font-weight: 600;
+}
+
+.option:has(input[type="radio"]:checked) {
+    background: rgba(96, 165, 250, 0.1);
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+    transform: translateX(8px);
+}
+
+.dark-theme .option:has(input[type="radio"]:checked) {
+    background: rgba(96, 165, 250, 0.2);
+}
+
+.option span {
+    color: var(--text-primary) !important;
+    font-size: 1rem;
+    line-height: 1.5;
+    flex: 1;
+}
+
+/* Option Labels A, B, C, D */
+.option span::first-letter {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+/* Difficulty Badge Styling */
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-easy { 
+    background: #10b981;
+    color: white;
+}
+
+.badge-medium { 
+    background: #f59e0b;
+    color: white;
+}
+
+.badge-hard { 
+    background: #ef4444;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .timer {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin-bottom: 1rem;
+        width: 100%;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .question-card {
+        padding: 1.5rem;
+        min-height: 350px;
+        margin: 0 0 2rem 0;
+    }
+    
+    .question-text {
+        font-size: 1.1rem;
+        padding: 0.75rem;
+    }
+    
+    .option {
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .option input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        margin-right: 0.75rem;
+    }
+    
+    .nav-buttons {
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 1.5rem 1rem;
+    }
+    
+    .nav-button-group {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .nav-btn {
+        min-width: 140px;
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+    }
+    
+    .question-indicator {
+        order: -1;
+        min-width: auto;
+        width: 100%;
+        max-width: 200px;
+        margin: 0 auto;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .question-indicator .current-num {
+        font-size: 2rem;
+    }
+    
+    .navigation-controls,
+    .progress-container,
+    .submit-section {
+        width: 100%;
+    }
+    
+    .question-grid {
+        padding: 1rem;
+    }
+    
+    .grid-items {
+        grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+    }
+    
+    .grid-item {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .submit-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Timer -->
+<div class="timer" id="timer">
+    <div class="timer-text">
+        <i class="fas fa-clock"></i><br>
+        <span id="time-remaining">{{ duration_minutes }}:00</span>
+    </div>
+</div>
+
+<!-- Test Header -->
+<div class="test-header">
+    <h1><i class="fas fa-clipboard-list"></i> Test in Progress</h1>
+    <p>Total Questions: {{ questions|length }}</p>
+    {% if category %}
+        <p><i class="fas fa-folder"></i> Category: {{ category.name }}</p>
+    {% endif %}
+    {% if difficulty %}
+        <p><i class="fas fa-signal"></i> Difficulty: <span class="badge badge-{{ difficulty }}">{{ difficulty|title }}</span></p>
+    {% endif %}
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-container">
+    <div class="progress-text">
+        <span id="progress-text">Question 1 of {{ questions|length }}</span>
+    </div>
+    <div class="progress">
+        <div class="progress-bar" id="progress-bar" style="width: 0%;"></div>
+    </div>
+</div>
+
+<!-- Test Form -->
+<form action="{% url 'OTS:calculateTest' %}" method="post" id="test-form">
+    {% csrf_token %}
+    <input type="hidden" name="session_id" value="{{ session_id }}">
+    
+    <!-- Hidden inputs for all questions -->
+    {% for question in questions %}
+        <input type="hidden" name="qno{{ question.qid }}" value="{{ question.qid }}">
+    {% endfor %}
+    
+    <!-- Single Question Display -->
+    <div id="question-container">
+        {% for question in questions %}
+        <div class="question-card" data-question="{{ forloop.counter }}" style="{% if forloop.counter != 1 %}display: none;{% endif %}">
+            <div class="question-counter">
+                Question {{ forloop.counter }} of {{ questions|length }}
+                {% if question.difficulty %}
+                    <span class="badge badge-{{ question.difficulty }}" style="margin-left: 0.5rem;">{{ question.difficulty|title }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="question-text">
+                <i class="fas fa-question-circle" style="color: var(--primary-color); margin-right: 0.5rem;"></i>
+                {{ question.que }}
+            </div>
+            
+            <div class="options">
+                <label class="option" for="q{{ question.qid }}_a">
+                    <input type="radio" name="q{{ question.qid }}" value="a" id="q{{ question.qid }}_a" onchange="updateProgress()">
+                    <span>A) {{ question.a }}</span>
+                </label>
+                
+                <label class="option" for="q{{ question.qid }}_b">
+                    <input type="radio" name="q{{ question.qid }}" value="b" id="q{{ question.qid }}_b" onchange="updateProgress()">
+                    <span>B) {{ question.b }}</span>
+                </label>
+                
+                <label class="option" for="q{{ question.qid }}_c">
+                    <input type="radio" name="q{{ question.qid }}" value="c" id="q{{ question.qid }}_c" onchange="updateProgress()">
+                    <span>C) {{ question.c }}</span>
+                </label>
+                
+                <label class="option" for="q{{ question.qid }}_d">
+                    <input type="radio" name="q{{ question.qid }}" value="d" id="q{{ question.qid }}_d" onchange="updateProgress()">
+                    <span>D) {{ question.d }}</span>
+                </label>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Navigation Controls -->
+    <div class="navigation-controls">
+        <div class="nav-buttons">
+            <div class="nav-button-group">
+                <button type="button" id="prev-btn" class="nav-btn prev" onclick="previousQuestion()" disabled>
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Previous</span>
+                </button>
+            </div>
+            
+            <div class="question-indicator">
+                <div class="current-num">
+                    <span id="current-question">1</span>
+                    <span class="separator">/</span>
+                    <span>{{ questions|length }}</span>
+                </div>
+                <div class="total-questions">Question Progress</div>
+            </div>
+            
+            <div class="nav-button-group">
+                <button type="button" id="next-btn" class="nav-btn next" onclick="nextQuestion()">
+                    <span>Next</span>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Question Grid for Quick Navigation -->
+        <div class="question-grid">
+            <div class="grid-header">
+                <i class="fas fa-th-large"></i>
+                Quick Navigation
+            </div>
+            <div class="grid-items">
+                {% for question in questions %}
+                <button type="button" class="grid-item" data-question="{{ forloop.counter }}" onclick="goToQuestion({{ forloop.counter }})">
+                    {{ forloop.counter }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Submit Section -->
+        <div class="submit-section" id="submit-section" style="display: none;">
+            <div class="submit-card">
+                <h3><i class="fas fa-flag-checkered"></i> Ready to Submit?</h3>
+                <p>You've reached the end of the test. Review your answers or submit now.</p>
+                <div class="submit-buttons">
+                    <button type="button" onclick="reviewAnswers()" class="btn btn-secondary">
+                        <i class="fas fa-eye"></i>
+                        Review Answers
+                    </button>
+                    <button type="submit" class="btn btn-success" onclick="return confirmSubmit()">
+                        <i class="fas fa-check"></i>
+                        Submit Test
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Keyboard Shortcuts Info -->
+<div class="shortcuts-info">
+    <div><strong>Keyboard Shortcuts:</strong></div>
+    <div>← → Arrow keys: Navigate</div>
+    <div>1-9: Jump to question</div>
+</div>
+
+<style>
+.badge-easy { background-color: var(--success-color); color: white; }
+.badge-medium { background-color: var(--warning-color); color: white; }
+.badge-hard { background-color: var(--error-color); color: white; }
+
+/* Keyboard shortcuts info */
+.shortcuts-info {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 0.75rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    z-index: 1000;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.shortcuts-info:hover {
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .shortcuts-info {
+        display: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let timeRemaining = {{ duration_minutes }} * 60; // Convert to seconds
+let totalQuestions = {{ questions|length }};
+let currentQuestion = 1;
+
+// Timer function
+function updateTimer() {
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    
+    document.getElementById('time-remaining').textContent = display;
+    
+    if (timeRemaining <= 300) { // 5 minutes warning
+        document.getElementById('timer').style.borderColor = 'var(--error-color)';
+        document.querySelector('.timer-text').style.color = 'var(--error-color)';
+    }
+    
+    if (timeRemaining <= 0) {
+        alert('Time is up! Submitting your test automatically.');
+        document.getElementById('test-form').submit();
+        return;
+    }
+    
+    timeRemaining--;
+}
+
+// Update question indicator with progress
+function updateQuestionIndicator() {
+    const indicator = document.querySelector('.question-indicator');
+    const progressPercentage = (currentQuestion / totalQuestions) * 100;
+    
+    // Update progress ring if it exists
+    const progressRing = indicator.querySelector('.progress-ring');
+    if (progressRing) {
+        progressRing.style.setProperty('--progress', progressPercentage + '%');
+    }
+    
+    // Add pulse effect when changing questions
+    indicator.style.transform = 'scale(1.05)';
+    setTimeout(() => {
+        indicator.style.transform = 'scale(1)';
+    }, 200);
+}
+
+// Navigation functions
+function showQuestion(questionNum) {
+    // Hide all questions
+    const questions = document.querySelectorAll('.question-card');
+    questions.forEach(q => q.style.display = 'none');
+    
+    // Show current question
+    const currentQuestionCard = document.querySelector(`[data-question="${questionNum}"]`);
+    if (currentQuestionCard) {
+        currentQuestionCard.style.display = 'block';
+        // Add animation
+        currentQuestionCard.style.animation = 'none';
+        setTimeout(() => {
+            currentQuestionCard.style.animation = 'slideIn 0.5s ease-out';
+        }, 10);
+    }
+    
+    // Update navigation buttons
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    
+    prevBtn.disabled = questionNum === 1;
+    
+    if (questionNum === totalQuestions) {
+        nextBtn.style.display = 'none';
+    } else {
+        nextBtn.style.display = 'flex';
+    }
+    
+    // Update question indicator
+    document.getElementById('current-question').textContent = questionNum;
+    updateQuestionIndicator();
+    
+    // Update grid items
+    updateQuestionGrid();
+    
+    // Show/hide submit section
+    const submitSection = document.getElementById('submit-section');
+    if (questionNum === totalQuestions) {
+        submitSection.style.display = 'block';
+    } else {
+        submitSection.style.display = 'none';
+    }
+    
+    // Update progress
+    updateProgress();
+}
+
+function nextQuestion() {
+    if (currentQuestion < totalQuestions) {
+        currentQuestion++;
+        showQuestion(currentQuestion);
+    }
+}
+
+function previousQuestion() {
+    if (currentQuestion > 1) {
+        currentQuestion--;
+        showQuestion(currentQuestion);
+    }
+}
+
+function goToQuestion(questionNum) {
+    if (questionNum >= 1 && questionNum <= totalQuestions) {
+        currentQuestion = questionNum;
+        showQuestion(currentQuestion);
+    }
+}
+
+// Update question grid styling
+function updateQuestionGrid() {
+    const gridItems = document.querySelectorAll('.grid-item');
+    gridItems.forEach((item, index) => {
+        const questionNum = index + 1;
+        item.classList.remove('current', 'answered');
+        
+        // Mark current question
+        if (questionNum === currentQuestion) {
+            item.classList.add('current');
+        }
+        
+        // Mark answered questions
+        const questionCard = document.querySelector(`[data-question="${questionNum}"]`);
+        if (questionCard) {
+            const radios = questionCard.querySelectorAll('input[type="radio"]');
+            const answered = Array.from(radios).some(radio => radio.checked);
+            if (answered) {
+                item.classList.add('answered');
+            }
+        }
+    });
+}
+
+// Update progress based on answered questions
+function updateProgress() {
+    const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+    const progressPercentage = (answeredQuestions / totalQuestions) * 100;
+    
+    document.getElementById('progress-bar').style.width = progressPercentage + '%';
+    document.getElementById('progress-text').textContent = 
+        `${answeredQuestions} of ${totalQuestions} questions answered`;
+    
+    // Update grid
+    updateQuestionGrid();
+}
+
+// Review answers function
+function reviewAnswers() {
+    const unanswered = [];
+    const questions = document.querySelectorAll('.question-card');
+    
+    questions.forEach((question, index) => {
+        const radios = question.querySelectorAll('input[type="radio"]');
+        const answered = Array.from(radios).some(radio => radio.checked);
+        
+        if (!answered) {
+            unanswered.push(index + 1);
+        }
+    });
+    
+    if (unanswered.length > 0) {
+        const goToFirst = confirm(`You have not answered questions: ${unanswered.join(', ')}\n\nWould you like to go to the first unanswered question?`);
+        if (goToFirst && unanswered.length > 0) {
+            goToQuestion(unanswered[0]);
+        }
+    } else {
+        alert('All questions have been answered! You can submit your test now.');
+    }
+}
+
+// Confirm submit
+function confirmSubmit() {
+    const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+    
+    if (answeredQuestions < totalQuestions) {
+        return confirm(`You have only answered ${answeredQuestions} out of ${totalQuestions} questions. Are you sure you want to submit?`);
+    }
+    
+    return confirm('Are you sure you want to submit your test? This action cannot be undone.');
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        nextQuestion();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        previousQuestion();
+    } else if (e.key >= '1' && e.key <= '9') {
+        const questionNum = parseInt(e.key);
+        if (questionNum <= totalQuestions) {
+            goToQuestion(questionNum);
+        }
+    }
+});
+
+// Prevent accidental page refresh
+window.addEventListener('beforeunload', function(e) {
+    e.preventDefault();
+    e.returnValue = 'Are you sure you want to leave? Your test progress will be lost.';
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    // Start timer
+    setInterval(updateTimer, 1000);
+    
+    // Initialize first question
+    showQuestion(1);
+    
+    // Initialize progress
+    updateProgress();
+    
+    // Add event listeners to radio buttons for real-time updates
+    const radioButtons = document.querySelectorAll('input[type="radio"]');
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', function() {
+            updateProgress();
+            // Auto-advance to next question after selection (optional)
+            // setTimeout(() => {
+            //     if (currentQuestion < totalQuestions) {
+            //         nextQuestion();
+            //     }
+            // }, 1000);
+        });
+    });
+});
+</script>
+{% endblock %}

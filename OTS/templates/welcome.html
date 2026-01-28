@@ -1,0 +1,172 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}Welcome - Online Testing System{% endblock %}
+
+{% block navigation %}
+    <a href="{% url 'OTS:welcome' %}" class="active"><i class="fas fa-home"></i> Home</a>
+    <a href="{% url 'OTS:login' %}"><i class="fas fa-sign-in-alt"></i> Login</a>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-hero">
+    <h1 class="welcome-title">
+        <i class="fas fa-graduation-cap"></i>
+        Online Testing System
+    </h1>
+    <p class="welcome-subtitle">
+        Test your knowledge, track your progress, and achieve excellence
+    </p>
+    <div class="d-flex justify-center gap-2 mt-3">
+        <a href="{% url 'OTS:login' %}" class="btn btn-primary">
+            <i class="fas fa-sign-in-alt"></i>
+            Login to Your Account
+        </a>
+        <a href="{% url 'OTS:registrationForm' %}" class="btn btn-outline" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none;">
+            <i class="fas fa-user-plus"></i>
+            Create New Account
+        </a>
+    </div>
+</div>
+
+<!-- Platform Statistics -->
+<div class="stats-grid">
+    <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+        <div class="stat-number">{{ total_questions }}</div>
+        <div class="stat-label">
+            <i class="fas fa-question-circle"></i>
+            Total Questions
+        </div>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+        <div class="stat-number">{{ total_categories }}</div>
+        <div class="stat-label">
+            <i class="fas fa-list"></i>
+            Categories
+        </div>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+        <div class="stat-number">{{ total_candidates }}</div>
+        <div class="stat-label">
+            <i class="fas fa-users"></i>
+            Active Users
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="grid grid-3">
+    <div class="card text-center">
+        <div class="card-header">
+            <i class="fas fa-brain" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+            <h3 class="card-title">Smart Testing</h3>
+        </div>
+        <p>Adaptive questions with multiple difficulty levels to challenge your knowledge and help you grow.</p>
+    </div>
+    
+    <div class="card text-center">
+        <div class="card-header">
+            <i class="fas fa-chart-line" style="font-size: 3rem; color: var(--success-color); margin-bottom: 1rem;"></i>
+            <h3 class="card-title">Progress Tracking</h3>
+        </div>
+        <p>Detailed analytics and performance tracking to monitor your improvement over time.</p>
+    </div>
+    
+    <div class="card text-center">
+        <div class="card-header">
+            <i class="fas fa-trophy" style="font-size: 3rem; color: var(--warning-color); margin-bottom: 1rem;"></i>
+            <h3 class="card-title">Leaderboards</h3>
+        </div>
+        <p>Compete with other users and see how you rank among the top performers.</p>
+    </div>
+</div>
+
+<!-- How It Works -->
+<div class="card mt-5">
+    <div class="card-header text-center">
+        <h2 class="card-title">
+            <i class="fas fa-rocket"></i>
+            How It Works
+        </h2>
+        <p>Get started in just a few simple steps</p>
+    </div>
+    
+    <div class="grid grid-4">
+        <div class="text-center">
+            <div class="step-number">1</div>
+            <h4>Sign Up</h4>
+            <p>Create your free account in seconds</p>
+        </div>
+        
+        <div class="text-center">
+            <div class="step-number">2</div>
+            <h4>Choose Category</h4>
+            <p>Select from various subject categories</p>
+        </div>
+        
+        <div class="text-center">
+            <div class="step-number">3</div>
+            <h4>Take Test</h4>
+            <p>Answer questions at your own pace</p>
+        </div>
+        
+        <div class="text-center">
+            <div class="step-number">4</div>
+            <h4>View Results</h4>
+            <p>Get instant feedback and detailed analytics</p>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="card text-center cta-card">
+    <h2>Ready to Test Your Knowledge?</h2>
+    <p style="opacity: 0.9; margin-bottom: 2rem;">Join thousands of learners who are improving their skills every day</p>
+    <div class="d-flex justify-center gap-2">
+        <a href="{% url 'OTS:registrationForm' %}" class="btn cta-btn-primary">
+            <i class="fas fa-user-plus"></i>
+            Get Started Free
+        </a>
+        <a href="{% url 'OTS:login' %}" class="btn" style="background: rgba(255,255,255,0.2); border: 2px solid white; color: white;">
+            <i class="fas fa-sign-in-alt"></i>
+            Login
+        </a>
+    </div>
+</div>
+
+<style>
+.step-number {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 auto 1rem;
+}
+
+.cta-card {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+}
+
+.dark-theme .cta-card {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid var(--border-color);
+}
+
+.cta-btn-primary {
+    background: white;
+    color: var(--primary-color);
+}
+
+.dark-theme .cta-btn-primary {
+    background: var(--primary-color);
+    color: white;
+}
+</style>
+{% endblock %}

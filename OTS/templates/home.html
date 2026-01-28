@@ -1,0 +1,269 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Online Testing System{% endblock %}
+
+{% block navigation %}
+    <a href="{% url 'OTS:home' %}" class="active"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="{% url 'OTS:profile' %}"><i class="fas fa-user"></i> Profile</a>
+    <a href="{% url 'OTS:testHistory' %}"><i class="fas fa-history"></i> History</a>
+    <a href="{% url 'OTS:leaderboard' %}"><i class="fas fa-trophy"></i> Leaderboard</a>
+    <a href="{% url 'OTS:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">
+            <i class="fas fa-user-circle"></i>
+            Welcome back, {{ request.session.name }}!
+        </h1>
+        <p>Ready to test your knowledge? Choose from various categories and difficulty levels.</p>
+    </div>
+
+    <!-- Performance Stats -->
+    <div class="stats-grid">
+        <div class="stat-card" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+            <div class="stat-number">{{ total_tests }}</div>
+            <div class="stat-label">Tests Completed</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <div class="stat-number">{{ avg_score }}%</div>
+            <div class="stat-label">Average Score</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <div class="stat-number">{{ categories.count }}</div>
+            <div class="stat-label">Categories Available</div>
+        </div>
+    </div>
+
+    <!-- Quick Test Options -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-bolt"></i>
+                Quick Tests
+            </h2>
+            <p>Start a test immediately with predefined settings</p>
+        </div>
+        
+        <div class="grid grid-4">
+            <a href="{% url 'OTS:testpaper' %}?n=5" class="btn btn-success">
+                <i class="fas fa-play"></i>
+                Quick Test (5 Questions)
+            </a>
+            <a href="{% url 'OTS:testpaper' %}?n=10" class="btn btn-primary" style="background: linear-gradient(135deg, #0ea5e9, #0284c7);">
+                <i class="fas fa-play"></i>
+                Standard Test (10 Questions)
+            </a>
+            <a href="{% url 'OTS:testpaper' %}?n=20" class="btn btn-warning">
+                <i class="fas fa-play"></i>
+                Long Test (20 Questions)
+            </a>
+            <a href="{% url 'OTS:testpaper' %}?n=15" class="btn btn-danger">
+                <i class="fas fa-fire"></i>
+                Challenge Test (15 Questions)
+            </a>
+        </div>
+    </div>
+
+    <!-- Category-wise Tests -->
+    {% if categories %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-list"></i>
+                Test by Category
+            </h2>
+            <p>Choose a specific category and difficulty level (Default: 10 questions)</p>
+        </div>
+        
+        <div class="grid grid-3">
+            {% for category in categories %}
+            <div class="card">
+                <h3>{{ category.name }}</h3>
+                <p>{{ category.description|truncatewords:15 }}</p>
+                <div class="difficulty-buttons mt-2">
+                    <a href="{% url 'OTS:testpaper' %}?category={{ category.id }}&difficulty=easy&n=10" class="btn btn-outline">
+                        Easy
+                    </a>
+                    <a href="{% url 'OTS:testpaper' %}?category={{ category.id }}&difficulty=medium&n=10" class="btn btn-primary">
+                        Medium
+                    </a>
+                    <a href="{% url 'OTS:testpaper' %}?category={{ category.id }}&difficulty=hard&n=10" class="btn btn-danger">
+                        Hard
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Custom Test Builder -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-cogs"></i>
+                Custom Test
+            </h2>
+            <p>Create your own test with custom settings</p>
+        </div>
+        
+        <form method="GET" action="{% url 'OTS:testpaper' %}">
+            <div class="grid grid-3">
+                <div class="form-group">
+                    <label class="form-label">Number of Questions</label>
+                    <select name="n" class="form-control form-select">
+                        <option value="5">5 Questions</option>
+                        <option value="10" selected>10 Questions</option>
+                        <option value="15">15 Questions</option>
+                        <option value="20">20 Questions</option>
+                        <option value="25">25 Questions</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Difficulty Level</label>
+                    <select name="difficulty" class="form-control form-select">
+                        <option value="">All Difficulties</option>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-control form-select">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group mt-3">
+                <button type="submit" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #22c55e, #16a34a);">
+                    <i class="fas fa-play"></i>
+                    Start Test
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Recent Results -->
+    {% if recent_results %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-chart-line"></i>
+                Recent Test Results
+            </h2>
+            <a href="{% url 'OTS:testHistory' %}" class="btn btn-outline">View All Results</a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Grade</th>
+                        <th>Questions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in recent_results %}
+                    <tr>
+                        <td>{{ result.date|date:"M d, Y" }}</td>
+                        <td>{{ result.points|floatformat:1 }}</td>
+                        <td>{{ result.percentage|floatformat:1 }}%</td>
+                        <td>
+                            <span class="badge badge-{% if result.get_grade == 'A+' or result.get_grade == 'A' %}success{% elif result.get_grade == 'B' %}warning{% else %}danger{% endif %}">
+                                {{ result.get_grade }}
+                            </span>
+                        </td>
+                        <td>{{ result.right }}/{{ result.attempt }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.badge-success { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3); }
+.badge-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3); }
+.badge-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3); }
+
+.difficulty-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.difficulty-buttons .btn {
+    flex: 1;
+    min-width: 80px;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.table {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.table thead th {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    padding: 1rem;
+    text-align: center;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+.dark-theme .table tbody tr:nth-child(even) {
+    background-color: var(--bg-color);
+}
+
+.table tbody tr:hover {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+}
+
+.table tbody td {
+    padding: 1rem;
+    text-align: center;
+    border-color: #e5e7eb;
+    font-weight: 500;
+}
+
+.table-responsive { overflow-x: auto; margin: 1.5rem 1.5rem 1.5rem 0; }
+</style>
+{% endblock %}

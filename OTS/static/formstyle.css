@@ -1,0 +1,123 @@
+form{
+    box-sizing: border-box;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: transparent;
+    width: 100%;
+    max-width: 100%;
+    min-height: 300px;
+    margin: 0 auto;
+}
+
+/* Login forms with theme-aware background */
+form.login-form,
+form.registration-form {
+    background-color: transparent !important;
+}
+
+.dark-theme form.login-form,
+.dark-theme form.registration-form {
+    background-color: transparent !important;
+}
+
+input{
+    display: block;
+    width: 100%;
+    margin-bottom: 20px;
+    height: 30px;
+    font-size: 22px;
+    border-radius: 5px;
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    padding: 0.5rem;
+}
+
+.dark-theme input {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.question{
+    color: var(--primary-color);
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+/* Updated options styling for better visibility */
+.options{
+    font-size: 18px;
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.dark-theme .options {
+    color: var(--text-primary);
+}
+
+.options input{
+    display: inline;
+    width: 20px;
+    height: 20px;
+    margin-right: 12px;
+    accent-color: var(--primary-color);
+}
+
+.options label {
+    color: var(--text-primary) !important;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    background-color: var(--card-bg);
+}
+
+.dark-theme .options label {
+    color: var(--text-primary) !important;
+    background-color: var(--card-bg);
+}
+
+.options label:hover {
+    background-color: var(--bg-color);
+    color: var(--primary-color) !important;
+}
+
+.dark-theme .options label:hover {
+    background-color: var(--bg-color);
+    color: var(--primary-color) !important;
+}
+
+.form-unit-s{
+    height: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-left: 3px;
+}
+
+form .form-unit{
+    height: 90px;
+}
+
+/* Login form labels with theme-aware color */
+form.login-form label {
+    color: var(--text-primary) !important;
+    font-size: 25px;
+}
+
+.dark-theme form.login-form label {
+    color: var(--text-primary) !important;
+}
+
+.login_ {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+}

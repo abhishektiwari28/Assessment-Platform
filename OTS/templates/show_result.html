@@ -1,0 +1,574 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}Test Result - Online Testing System{% endblock %}
+
+{% block navigation %}
+    <a href="{% url 'OTS:home' %}"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="{% url 'OTS:testHistory' %}"><i class="fas fa-history"></i> Test History</a>
+    <a href="{% url 'OTS:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.result-container {
+    max-width: 90%;
+    width: 90%;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.result-header {
+    background: linear-gradient(135deg, var(--success-color), #059669);
+    color: white;
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.dark-theme .result-header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--success-color);
+}
+
+.result-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.result-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.result-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border-color);
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0;
+}
+
+.stat-item {
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border-right: 1px solid var(--border-color);
+    position: relative;
+    background: var(--card-bg);
+}
+
+.stat-item:last-child {
+    border-right: none;
+}
+
+.stat-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary-color);
+}
+
+.stat-item.correct::before {
+    background: var(--success-color);
+}
+
+.stat-item.wrong::before {
+    background: var(--error-color);
+}
+
+.stat-item.points::before {
+    background: var(--warning-color);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.result-details {
+    background: var(--bg-color);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.detail-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: white;
+}
+
+.detail-icon.date {
+    background: var(--primary-color);
+}
+
+.detail-icon.time {
+    background: var(--success-color);
+}
+
+.detail-content h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 0 0 0.25rem 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-content p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.performance-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-top: 1rem;
+}
+
+.performance-excellent {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.performance-good {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+}
+
+.performance-average {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+.performance-poor {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.suggestions-section {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border-color);
+}
+
+.suggestions-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.suggestions-header h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.suggestions-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.suggestion-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--bg-color);
+    border-radius: 12px;
+    border-left: 4px solid var(--primary-color);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-color);
+}
+
+.suggestion-item.tip {
+    border-left-color: var(--success-color);
+}
+
+.suggestion-item.warning {
+    border-left-color: var(--warning-color);
+}
+
+.suggestion-item.improvement {
+    border-left-color: var(--error-color);
+}
+
+.suggestion-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.suggestion-icon.tip {
+    background: var(--success-color);
+}
+
+.suggestion-icon.warning {
+    background: var(--warning-color);
+}
+
+.suggestion-icon.improvement {
+    background: var(--error-color);
+}
+
+.suggestion-content h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+}
+
+.suggestion-content p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+@media (max-width: 768px) {
+    .result-container {
+        padding: 1rem 0.5rem;
+        width: 95%;
+        max-width: 95%;
+    }
+    
+    .result-header {
+        padding: 1.5rem 1rem;
+    }
+    
+    .result-header h1 {
+        font-size: 2rem;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .result-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .stat-item {
+        padding: 1.5rem 1rem;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+    }
+    
+    .result-details {
+        grid-template-columns: 1fr;
+        padding: 1.5rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <!-- Result Header -->
+    <div class="result-header">
+        <h1>
+            <i class="fas fa-trophy"></i>
+            Test Completed!
+        </h1>
+        <p>Congratulations on completing your test. Here are your results:</p>
+        
+        <!-- Performance Badge -->
+        {% if result.percentage >= 80 %}
+            <div class="performance-badge performance-excellent">
+                <i class="fas fa-star"></i>
+                Excellent Performance!
+            </div>
+        {% elif result.percentage >= 60 %}
+            <div class="performance-badge performance-good">
+                <i class="fas fa-thumbs-up"></i>
+                Good Performance!
+            </div>
+        {% elif result.percentage >= 40 %}
+            <div class="performance-badge performance-average">
+                <i class="fas fa-chart-line"></i>
+                Average Performance
+            </div>
+        {% else %}
+            <div class="performance-badge performance-poor">
+                <i class="fas fa-chart-line-down"></i>
+                Needs Improvement
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Result Statistics -->
+    <div class="result-card">
+        <div class="result-stats">
+            <div class="stat-item">
+                <div class="stat-value">{{ result.attempt }}</div>
+                <div class="stat-label">Questions Attempted</div>
+            </div>
+            
+            <div class="stat-item correct">
+                <div class="stat-value">{{ result.right }}</div>
+                <div class="stat-label">Correct Answers</div>
+            </div>
+            
+            <div class="stat-item wrong">
+                <div class="stat-value">{{ result.wrong }}</div>
+                <div class="stat-label">Wrong Answers</div>
+            </div>
+            
+            <div class="stat-item points">
+                <div class="stat-value">{{ result.points|floatformat:1 }}</div>
+                <div class="stat-label">Total Points</div>
+            </div>
+        </div>
+        
+        <!-- Additional Details -->
+        <div class="result-details">
+            <div class="detail-item">
+                <div class="detail-icon date">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="detail-content">
+                    <h4>Test Date</h4>
+                    <p>{{ result.date|date:"F d, Y" }}</p>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-icon time">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="detail-content">
+                    <h4>Test Time</h4>
+                    <p>{{ result.time|time:"g:i A" }}</p>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-icon" style="background: var(--warning-color);">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="detail-content">
+                    <h4>Percentage</h4>
+                    <p>{{ result.percentage|floatformat:1 }}%</p>
+                </div>
+            </div>
+            
+            {% if result.time_taken_minutes %}
+            <div class="detail-item">
+                <div class="detail-icon" style="background: var(--secondary-color);">
+                    <i class="fas fa-stopwatch"></i>
+                </div>
+                <div class="detail-content">
+                    <h4>Time Taken</h4>
+                    <p>{{ result.time_taken_minutes }} minutes</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Performance Suggestions -->
+    <div class="suggestions-section">
+        <div class="suggestions-header">
+            <i class="fas fa-lightbulb" style="color: var(--warning-color); font-size: 1.5rem;"></i>
+            <h3>Performance Insights & Suggestions</h3>
+        </div>
+        
+        <div class="suggestions-list">
+            {% if result.percentage >= 80 %}
+                <div class="suggestion-item tip">
+                    <div class="suggestion-icon tip">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Outstanding Performance!</h4>
+                        <p>You've demonstrated excellent knowledge. Consider taking advanced level tests or exploring new topics to continue your learning journey.</p>
+                    </div>
+                </div>
+                
+                <div class="suggestion-item tip">
+                    <div class="suggestion-icon tip">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Share Your Success</h4>
+                        <p>Check the leaderboard to see your ranking and inspire others with your achievement!</p>
+                    </div>
+                </div>
+            {% elif result.percentage >= 60 %}
+                <div class="suggestion-item tip">
+                    <div class="suggestion-icon tip">
+                        <i class="fas fa-thumbs-up"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Good Job!</h4>
+                        <p>You're on the right track. With a bit more practice, you can achieve excellent scores. Focus on areas where you made mistakes.</p>
+                    </div>
+                </div>
+                
+                <div class="suggestion-item warning">
+                    <div class="suggestion-icon warning">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Review & Practice</h4>
+                        <p>Consider reviewing the topics you found challenging and take more practice tests to improve your accuracy.</p>
+                    </div>
+                </div>
+            {% elif result.percentage >= 40 %}
+                <div class="suggestion-item warning">
+                    <div class="suggestion-icon warning">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Room for Improvement</h4>
+                        <p>Your performance shows potential. Focus on understanding core concepts and practice regularly to boost your scores.</p>
+                    </div>
+                </div>
+                
+                <div class="suggestion-item improvement">
+                    <div class="suggestion-icon improvement">
+                        <i class="fas fa-study"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Study Strategy</h4>
+                        <p>Create a study plan focusing on your weak areas. Take easier difficulty tests first to build confidence, then gradually increase difficulty.</p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="suggestion-item improvement">
+                    <div class="suggestion-icon improvement">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Focus on Fundamentals</h4>
+                        <p>Don't be discouraged! Start with easier topics and build your foundation. Consider reviewing study materials before taking more tests.</p>
+                    </div>
+                </div>
+                
+                <div class="suggestion-item improvement">
+                    <div class="suggestion-icon improvement">
+                        <i class="fas fa-redo"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Practice Makes Perfect</h4>
+                        <p>Regular practice is key to improvement. Take your time to understand each question and learn from mistakes.</p>
+                    </div>
+                </div>
+            {% endif %}
+            
+            <div class="suggestion-item tip">
+                <div class="suggestion-icon tip">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="suggestion-content">
+                    <h4>Time Management</h4>
+                    <p>{% if result.time_taken_minutes %}You completed the test in {{ result.time_taken_minutes }} minutes. {% endif %}Practice managing your time effectively during tests to ensure you can answer all questions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'OTS:home' %}" class="btn btn-primary">
+            <i class="fas fa-home"></i>
+            Back to Dashboard
+        </a>
+        
+        <a href="{% url 'OTS:testHistory' %}" class="btn btn-outline">
+            <i class="fas fa-history"></i>
+            View Test History
+        </a>
+        
+        {% if result.user_answers.exists %}
+            <a href="{% url 'OTS:testReview' result.resultid %}" class="btn btn-success">
+                <i class="fas fa-search"></i>
+                Review Test Answers
+            </a>
+        {% else %}
+            <a href="{% url 'OTS:home' %}" class="btn btn-success">
+                <i class="fas fa-redo"></i>
+                Take Another Test
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,265 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}Leaderboard - Online Testing System{% endblock %}
+
+{% block navigation %}
+    <a href="{% url 'OTS:home' %}"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="{% url 'OTS:profile' %}"><i class="fas fa-user"></i> Profile</a>
+    <a href="{% url 'OTS:testHistory' %}"><i class="fas fa-history"></i> History</a>
+    <a href="{% url 'OTS:leaderboard' %}" class="active"><i class="fas fa-trophy"></i> Leaderboard</a>
+    <a href="{% url 'OTS:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header text-center">
+        <h1 class="card-title">
+            <i class="fas fa-trophy" style="color: #f59e0b;"></i>
+            Leaderboard
+        </h1>
+        <p>Top performers based on average test scores</p>
+    </div>
+    
+    {% if top_candidates %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Name</th>
+                    <th>Tests Completed</th>
+                    <th>Average Score</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for candidate in top_candidates %}
+                <tr {% if candidate.username == request.session.username %}class="current-user"{% endif %}>
+                    <td>
+                        <div class="rank-badge rank-{{ forloop.counter }}">
+                            {% if forloop.counter == 1 %}
+                                <i class="fas fa-crown"></i>
+                            {% elif forloop.counter == 2 %}
+                                <i class="fas fa-medal"></i>
+                            {% elif forloop.counter == 3 %}
+                                <i class="fas fa-award"></i>
+                            {% else %}
+                                {{ forloop.counter }}
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <strong>{{ candidate.name }}</strong>
+                        {% if candidate.username == request.session.username %}
+                            <span class="badge badge-primary">You</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ candidate.test_attempted }}</td>
+                    <td>
+                        <div class="score-display">
+                            {{ candidate.get_average_score }}%
+                            <div class="progress" style="width: 100px; height: 6px;">
+                                <div class="progress-bar" style="width: {{ candidate.get_average_score }}%;"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if candidate.get_average_score >= 90 %}
+                            <span class="badge badge-success">Excellent</span>
+                        {% elif candidate.get_average_score >= 80 %}
+                            <span class="badge badge-primary">Very Good</span>
+                        {% elif candidate.get_average_score >= 70 %}
+                            <span class="badge badge-warning">Good</span>
+                        {% else %}
+                            <span class="badge badge-secondary">Improving</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center p-3">
+        <i class="fas fa-users" style="font-size: 4rem; color: var(--secondary-color); margin-bottom: 1rem;"></i>
+        <h3>No Rankings Yet</h3>
+        <p style="margin-bottom: 1.5rem;">Be the first to complete a test and claim the top spot!</p>
+        <a href="{% url 'OTS:home' %}" class="btn btn-primary">
+            <i class="fas fa-play"></i>
+            Take Your First Test
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 2rem;
+}
+
+.dark-theme .card-header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.table {
+    background: var(--card-bg);
+    color: var(--text-primary);
+}
+
+.table thead th {
+    background: var(--bg-color);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dark-theme .table thead th {
+    background: #0f172a;
+}
+
+.table tbody tr {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.table tbody tr:nth-child(even) {
+    background: var(--bg-color);
+}
+
+.dark-theme .table tbody tr:nth-child(even) {
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.table tbody tr:hover {
+    background: rgba(96, 165, 250, 0.1) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(96, 165, 250, 0.15);
+}
+
+.dark-theme .table tbody tr:hover {
+    background: rgba(96, 165, 250, 0.2) !important;
+    box-shadow: 0 4px 12px rgba(96, 165, 250, 0.25);
+}
+
+.table tbody tr.current-user {
+    background: rgba(96, 165, 250, 0.1);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+}
+
+.dark-theme .table tbody tr.current-user {
+    background: rgba(96, 165, 250, 0.15);
+    border-color: rgba(96, 165, 250, 0.4);
+}
+
+.table tbody td {
+    color: var(--text-primary);
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.text-center {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    margin: 2rem;
+}
+
+.text-center h3 {
+    color: var(--text-primary);
+}
+
+.text-center p {
+    color: var(--text-secondary);
+}
+
+.text-center i {
+    color: var(--primary-color) !important;
+}
+.rank-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: white;
+}
+
+.rank-1 {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #92400e;
+}
+
+.rank-2 {
+    background: linear-gradient(135deg, #c0c0c0, #e5e7eb);
+    color: #374151;
+}
+
+.rank-3 {
+    background: linear-gradient(135deg, #cd7f32, #d97706);
+}
+
+.rank-badge:not(.rank-1):not(.rank-2):not(.rank-3) {
+    background: var(--secondary-color);
+}
+
+.score-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.dark-theme .score-display {
+    color: #f1f5f9;
+    font-weight: 700;
+}
+
+.progress {
+    background-color: var(--border-color);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.dark-theme .progress {
+    background-color: rgba(51, 65, 85, 0.5);
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--success-color), var(--primary-color));
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-success { background-color: var(--success-color); color: white; }
+.badge-primary { background-color: var(--primary-color); color: white; }
+.badge-warning { background-color: var(--warning-color); color: white; }
+.badge-secondary { background-color: var(--secondary-color); color: white; }
+
+.table-responsive { 
+    overflow-x: auto;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+</style>
+{% endblock %}
